@@ -73,3 +73,13 @@ def make_application(form):
         )
 
     return make
+
+
+@pytest.fixture
+def login_as(api_client, make_member):
+    def login(role_name):
+        membership = make_member(role_name)
+        api_client.force_authenticate(membership.user)
+        return membership
+
+    return login
