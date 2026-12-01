@@ -82,13 +82,17 @@ class LoginView(APIView):
 
 
 class MeView(APIView):
+    permission_classes = (AllowAny,)
+
     @extend_schema(
         tags=["Logowanie"],
         summary="Moje konto",
-        description="Dane zalogowanej osoby: członkostwa w edycjach i zgłoszenia.",
+        description="Dane zalogowanej osoby: członkostwa w edycjach i zgłoszenia. Dla niezalogowanej osoby pusta odpowiedź (null).",
         responses={200: MeSerializer},
     )
     def get(self, request):
+        if not request.user.is_authenticated:
+            return Response(None)
         return Response(MeSerializer(request.user).data)
 
 
