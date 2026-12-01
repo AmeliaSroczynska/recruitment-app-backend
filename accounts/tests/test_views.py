@@ -86,10 +86,11 @@ def test_login_rejects_code_with_letters(api_client, user):
     assert response.data["code"] == ["Kod musi składać się z 6 cyfr."]
 
 
-def test_me_requires_login(api_client):
+def test_me_without_login_returns_empty_user(api_client):
     response = api_client.get("/api/auth/me/")
 
-    assert response.status_code == 403
+    assert response.status_code == 200
+    assert response.data is None
 
 
 def test_me_returns_memberships(api_client, user, edition):
@@ -181,4 +182,4 @@ def test_logout_ends_session(api_client, mailoutbox, user):
     response = api_client.post("/api/auth/logout/")
 
     assert response.status_code == 204
-    assert api_client.get("/api/auth/me/").status_code == 403
+    assert api_client.get("/api/auth/me/").data is None
