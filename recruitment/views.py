@@ -945,8 +945,9 @@ class InterviewInterviewersView(InterviewScopedView):
         summary="Ustaw osoby prowadzące",
         description=(
             "Przyjmuje id członkostw wszystkich osób, które prowadzą rozmowę, "
-            "i podmienia całą listę. Prowadzić mogą tylko rekruterzy i "
-            "koordynatorzy tej edycji. Każdy członek edycji poza obserwatorem."
+            "i podmienia całą listę. Prowadzić mogą tylko rekruterzy, "
+            "mentorzy i koordynatorzy tej edycji. Każdy członek edycji poza "
+            "obserwatorem."
         ),
         request=InterviewersSerializer,
         responses={200: InterviewSerializer},

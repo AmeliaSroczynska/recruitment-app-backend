@@ -39,7 +39,11 @@ from .models import (
 
 CHOICE_TYPES = (QuestionType.Name.SINGLE_CHOICE, QuestionType.Name.MULTIPLE_CHOICE)
 
-INTERVIEWER_ROLES = (Role.Name.COORDINATOR, Role.Name.RECRUITER)
+INTERVIEWER_ROLES = (
+    Role.Name.COORDINATOR,
+    Role.Name.RECRUITER,
+    Role.Name.MENTOR,
+)
 
 DUPLICATE_APPLICATION_MESSAGE = (
     "Z tego adresu wysłano już zgłoszenie do tego formularza."
@@ -509,8 +513,8 @@ def set_interviewers(interview, edition, membership_ids):
         raise ValidationError(
             {
                 "membership_ids": (
-                    "Rozmowę mogą prowadzić tylko rekruterzy i koordynatorzy "
-                    "tej edycji."
+                    "Rozmowę mogą prowadzić tylko rekruterzy, mentorzy i "
+                    "koordynatorzy tej edycji."
                 )
             }
         )

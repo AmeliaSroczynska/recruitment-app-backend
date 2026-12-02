@@ -92,27 +92,25 @@ def test_create_interview_rejects_template_from_other_edition(application, editi
         create_interview(application, foreign.id)
 
 
-def test_set_interviewers_accepts_recruiters_and_coordinators(
+def test_set_interviewers_accepts_recruiters_mentors_and_coordinators(
     interview, edition, make_member
 ):
     recruiter = make_member(RECRUITER)
+    mentor = make_member(MENTOR)
     coordinator = make_member(COORDINATOR)
 
-    set_interviewers(interview, edition, [recruiter.id, coordinator.id])
+    set_interviewers(interview, edition, [recruiter.id, mentor.id, coordinator.id])
 
-    assert set(interview.interviewers.all()) == {recruiter, coordinator}
+    assert set(interview.interviewers.all()) == {recruiter, mentor, coordinator}
 
 
-@pytest.mark.parametrize("role_name", [MENTOR, OBSERVER])
-def test_set_interviewers_rejects_other_roles(
-    interview, edition, make_member, role_name
-):
-    member = make_member(role_name)
+def test_set_interviewers_rejects_observer(interview, edition, make_member):
+    observer = make_member(OBSERVER)
 
     with pytest.raises(ValidationError) as error:
-        set_interviewers(interview, edition, [member.id])
+        set_interviewers(interview, edition, [observer.id])
 
-    assert "rekruterzy i koordynatorzy" in str(error.value.detail["membership_ids"])
+    assert "mentorzy i koordynatorzy" in str(error.value.detail["membership_ids"])
 
 
 def test_set_interviewers_ignores_repeated_ids(interview, edition, make_member):
@@ -313,11 +311,11 @@ def test_set_interviewers_endpoint(
     api_client, login_as, application, interview, make_member
 ):
     recruiter = login_as(RECRUITER)
-    mentor = make_member(MENTOR)
+    observer = make_member(OBSERVER)
     url = interviews_url(application, f"{interview.id}/interviewers/")
 
     accepted = api_client.put(url, {"membership_ids": [recruiter.id]}, format="json")
-    rejected = api_client.put(url, {"membership_ids": [mentor.id]}, format="json")
+    rejected = api_client.put(url, {"membership_ids": [observer.id]}, format="json")
 
     assert accepted.status_code == 200
     assert accepted.data["interviewers"][0]["email"] == "recruiter@example.com"
